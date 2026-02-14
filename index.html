@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今日の上司、だいたいこの鳥</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .background-bird {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            object-fit: cover;
+            opacity: 0.3;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 390px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            color: #2d3436;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .logo p {
+            font-size: 16px;
+            color: #636e72;
+            line-height: 1.5;
+        }
+
+        .main-button {
+            width: 100%;
+            padding: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, #fd79a8, #e84393);
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(232, 67, 147, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .main-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(232, 67, 147, 0.4);
+        }
+
+        .question-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .question-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2d3436;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .option-button {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 10px;
+            font-size: 16px;
+            color: #2d3436;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .option-button:hover {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+
+        .option-button.selected {
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            color: white;
+            border-color: #0984e3;
+        }
+
+        .progress {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .progress-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            margin: 0 5px;
+            transition: all 0.3s ease;
+        }
+
+        .progress-dot.active {
+            background: #fd79a8;
+            transform: scale(1.2);
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .bird-image {
+            width: 280px;
+            height: 420px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin: 20px auto;
+            display: block;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .bird-image:hover {
+            transform: scale(1.05);
+        }
+
+        .bird-fallback {
+            width: 280px;
+            height: 420px;
+            margin: 20px auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            border-radius: 15px;
+            color: white;
+            font-size: 80px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .bird-fallback:hover {
+            transform: scale(1.05);
+        }
+
+        .bird-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #fd79a8;
+            margin: 15px 0;
+        }
+
+        .result-text {
+            font-size: 18px;
+            color: #2d3436;
+            line-height: 1.6;
+            margin: 20px 0;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .action-button {
+            flex: 1;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #fd79a8, #e84393);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #2d3436;
+            border: 2px solid #e9ecef;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff7675, #d63031);
+            color: white;
+        }
+
+        .escape-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 300px;
+            margin: 20px;
+        }
+
+        .modal-content h2 {
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        .modal-content p {
+            font-size: 18px;
+            color: #636e72;
+            margin-bottom: 30px;
+        }
+
+        .rotating {
+            animation: spin 2s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .legendary {
+            position: relative;
+            animation: legendaryGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes legendaryGlow {
+            from { box-shadow: 0 0 20px #ff6b35; }
+            to { box-shadow: 0 0 40px #ff6b35, 0 0 60px #ff6b35; }
+        }
+
+        .fire-effect {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background: radial-gradient(circle, rgba(255,107,53,0.3) 0%, rgba(255,107,53,0) 70%);
+            border-radius: 20px;
+            z-index: -1;
+            animation: fireFlicker 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes fireFlicker {
+            0% { opacity: 0.8; transform: scale(1); }
+            100% { opacity: 1; transform: scale(1.1); }
+        }
+
+        @media (max-width: 360px) {
+            .bird-image, .bird-fallback {
+                width: 250px;
+                height: 375px;
+            }
+            
+            .logo h1 {
+                font-size: 24px;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <img class="background-bird" id="bgBird" alt="背景の鳥" onerror="this.style.display='none'">
+    
+    <div class="container">
+        <!-- TOP画面 -->
+        <div class="screen active" id="homeScreen">
+            <div class="logo">
+                <h1>🐔 今日の上司、だいたいこの鳥</h1>
+                <p>上司の機嫌を鳥で診断します<br>意味はありません</p>
+            </div>
+            <button class="main-button" onclick="startDiagnosis()">今日の上司を診断する</button>
+            <button class="main-button btn-danger" onclick="showEscapeModal()">逃げる</button>
+        </div>
+
+        <!-- 診断画面 -->
+        <div class="screen" id="diagnosisScreen">
+            <div class="progress">
+                <div class="progress-dot active" id="dot1"></div>
+                <div class="progress-dot" id="dot2"></div>
+                <div class="progress-dot" id="dot3"></div>
+            </div>
+            
+            <div class="question-card">
+                <div class="question-title" id="questionTitle">今日の上司の顔は？</div>
+                <div id="optionsContainer"></div>
+                <button class="main-button" onclick="nextQuestion()" id="nextButton" style="display: none;">次へ</button>
+            </div>
+        </div>
+
+        <!-- 結果画面 -->
+        <div class="screen" id="resultScreen">
+            <div class="result-card">
+                <img class="bird-image" id="resultBird" alt="診断結果の鳥" onerror="showBirdFallback(this)">
+                <div class="bird-name" id="birdName"></div>
+                <div class="result-text" id="resultText"></div>
+                
+                <div class="action-buttons">
+                    <button class="action-button btn-secondary" onclick="changeBird()">別の鳥</button>
+                    <button class="action-button btn-primary" onclick="restartDiagnosis()">もう一回</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 逃げるモーダル -->
+    <div class="escape-modal" id="escapeModal">
+        <div class="modal-content">
+            <h2>🏃‍♂️</h2>
+            <p>今日は帰ろう</p>
+            <button class="main-button" onclick="closeEscapeModal()">閉じる</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                title: "今日の上司の顔は？",
+                options: [
+                    { text: "😀 にこにこ", value: "happy" },
+                    { text: "😐 無表情", value: "neutral" },
+                    { text: "😠 不機嫌", value: "angry" },
+                    { text: "🤯 意味不明", value: "crazy" }
+                ]
+            },
+            {
+                title: "話しかけやすさ",
+                options: [
+                    { text: "いける", value: "easy" },
+                    { text: "ギリいける", value: "maybe" },
+                    { text: "無理", value: "hard" },
+                    { text: "触るな危険", value: "danger" }
+                ]
+            },
+            {
+                title: "今日の自分のメンタル",
+                options: [
+                    { text: "強い", value: "strong" },
+                    { text: "普通", value: "normal" },
+                    { text: "瀕死", value: "weak" }
+                ]
+            }
+        ];
+
+        const birds = [
+            {
+                name: "怒りのドードー",
+                image: "assets/birds/dodo_angry.png",
+                emoji: "🦤",
+                results: [
+                    "今日の上司は話を聞いてるフリして聞いてないタイプ。接近は午後15時以降が安全です。",
+                    "絶滅危惧種並みに機嫌が悪い模様。そっと見守りましょう。",
+                    "飛べない鳥のように、今日は動きが鈍そうです。"
+                ]
+            },
+            {
+                name: "無表情ペンギン",
+                image: "assets/birds/penguin_neutral.png",
+                emoji: "🐧",
+                results: [
+                    "南極のように心が冷え切っています。温かい飲み物を差し入れしてみては？",
+                    "集団行動が得意そう。会議では積極的に発言するかも。",
+                    "滑りやすいので、ジョークは控えめに。"
+                ]
+            },
+            {
+                name: "ハイテンションインコ",
+                image: "assets/birds/parrot_happy.png",
+                emoji: "🦜",
+                results: [
+                    "同じことを何度も言いそう。メモの準備を。",
+                    "色とりどりのアイデアを出してくれそうです。期待大！",
+                    "今日は機嫌がいい模様。何でも頼めるチャンスです。"
+                ]
+            },
+            {
+                name: "混乱フクロウ",
+                image: "assets/birds/owl_confused.png",
+                emoji: "🦉",
+                results: [
+                    "夜型なので、午前中はボーッとしてそう。午後に重要な話を。",
+                    "知恵者のはずなのに、今日は何かおかしい。優しく見守って。",
+                    "首が360度回りそうなくらい混乱中。情報整理を手伝ってあげて。"
+                ]
+            },
+            {
+                name: "プライドたかタカ",
+                image: "assets/birds/hawk_proud.png",
+                emoji: "🦅",
+                results: [
+                    "上空から見下ろすような目線。今日は謙虚に行きましょう。",
+                    "獲物を狙うような鋭い視線。ミスは許されない雰囲気。",
+                    "王者の風格。今日は特に敬語を意識して。"
+                ]
+            },
+            {
+                name: "早起きニワトリ",
+                image: "assets/birds/rooster_morning.png",
+                emoji: "🐓",
+                results: [
+                    "朝からテンション高め。早めの出社がポイント。",
+                    "時を告げるのが仕事。スケジュール管理に厳しそう。",
+                    "コケコッコーと鳴くように、声が大きめかも。"
+                ]
+            },
+            {
+                name: "のんびりハト",
+                image: "assets/birds/dove_calm.png",
+                emoji: "🕊️",
+                results: [
+                    "平和主義者。今日は穏やかに過ごせそうです。",
+                    "豆鉄砲を食った顔をしそう。驚かせないよう注意。",
+                    "公園のハトのように、エサ（情報）に敏感かも。"
+                ]
+            },
+            {
+                name: "気まぐれハチドリ",
+                image: "assets/birds/hummingbird_busy.png",
+                emoji: "🐦",
+                results: [
+                    "小さくても素早い。レスポンスは期待できそう。",
+                    "花から花へ移るように、話題がコロコロ変わりそう。",
+                    "羽ばたきが速すぎて見えない。忙しそうな一日になりそう。"
+                ]
+            },
+            {
+                name: "威厳ワシ",
+                image: "assets/birds/eagle_dignified.png",
+                emoji: "🦅",
+                results: [
+                    "アメリカの象徴のような威厳。今日は気合を入れて。",
+                    "獲物を逃さない集中力。細かいミスも見逃さなそう。",
+                    "空の王者。今日は特別な案件があるかも？"
+                ]
+            },
+            {
+                name: "おしゃべりオウム",
+                image: "assets/birds/parrot_talking.png",
+                emoji: "🦜",
+                results: [
+                    "人の言葉を真似するのが得意。言葉遣いに注意。",
+                    "カラフルで目立ちたがり。今日はアピールのチャンス。",
+                    "長時間のお話が好き。時間に余裕を持って。"
+                ]
+            },
+            {
+                name: "クールハヤブサ",
+                image: "assets/birds/falcon_cool.png",
+                emoji: "🦅",
+                results: [
+                    "時速300kmの判断力。スピード重視の一日になりそう。",
+                    "狩りのプロ。目標達成への執念がすごそう。",
+                    "クールな外見の下に熱い心。意外な一面が見えるかも。"
+                ]
+            },
+            {
+                name: "人懐っこいスズメ",
+                image: "assets/birds/sparrow_friendly.png",
+                emoji: "🐦",
+                results: [
+                    "身近で親しみやすい。今日は話しかけやすそう。",
+                    "群れで行動するのが好き。チームワークを大切にしそう。",
+                    "小さくても元気いっぱい。エネルギッシュな一日に。"
+                ]
+            },
+            {
+                name: "マイペースツル",
+                image: "assets/birds/crane_graceful.png",
+                emoji: "🦆",
+                results: [
+                    "優雅で美しい立ち振る舞い。今日は品格が重要。",
+                    "長い首でよく見回している。細部まで気を配りそう。",
+                    "一本足で立つバランス感覚。安定した判断をしそう。"
+                ]
+            },
+            {
+                name: "陽気なカナリア",
+                image: "assets/birds/canary_cheerful.png",
+                emoji: "🐦",
+                results: [
+                    "美しい歌声が自慢。今日は良いニュースを運んできそう。",
+                    "黄色く輝く存在感。周りを明るくしてくれそう。",
+                    "炭鉱のカナリアのように、危険を察知するのが得意かも。"
+                ]
+            },
+            {
+                name: "真面目なカラス",
+                image: "assets/birds/crow_serious.png",
+                emoji: "🐦‍⬛",
+                results: [
+                    "黒いスーツがよく似合いそう。今日はビジネスモード全開。",
+                    "頭が良くて記憶力抜群。過去のことを覚えているかも。",
+                    "群れのリーダー気質。チームを引っ張ってくれそう。"
+                ]
+            },
+            {
+                name: "優雅なハクチョウ",
+                image: "assets/birds/swan_elegant.png",
+                emoji: "🦢",
+                results: [
+                    "水面下では必死に足を動かしてそう。頑張り屋さん。",
+                    "美しさと強さを兼ね備えた存在。今日は完璧を求めそう。",
+                    "白く輝く羽のように、清らかな判断をしそう。"
+                ]
+            },
+            {
+                name: "ワイルドタカ",
+                image: "assets/birds/hawk_wild.png",
+                emoji: "🦅",
+                results: [
+                    "野生の勘が鋭い。今日は直感で動きそう。",
+                    "狩りの成功率が高い。今日の商談は期待できそう。",
+                    "高いところから全体を見渡す視点。戦略的思考の日。"
+                ]
+            },
+            {
+                name: "活発なツバメ",
+                image: "assets/birds/swallow_active.png",
+                emoji: "🐦",
+                results: [
+                    "春の訪れを告げる存在。今日は新しいスタートがありそう。",
+                    "巣作りが得意。今日は環境整備に力を入れそう。",
+                    "長距離の移動が得意。出張や外回りが多い日かも。"
+                ]
+            },
+            {
+                name: "神秘的なフクロウ",
+                image: "assets/birds/owl_mysterious.png",
+                emoji: "🦉",
+                results: [
+                    "夜の森の賢者。今日は深く考える時間を作ってそう。",
+                    "首を270度回す柔軟性。多角的な視点で物事を見そう。",
+                    "静かに獲物を狙う集中力。今日は重要な決断がありそう。"
+                ]
+            },
+            {
+                name: "豪快なワシ",
+                image: "assets/birds/eagle_powerful.png",
+                emoji: "🦅",
+                results: [
+                    "大空を支配する王者。今日は大きな決断をしそう。",
+                    "獲物を一撃で仕留める力強さ。今日の交渉は手強そう。",
+                    "遠くまで見渡す視力。長期的な視点で判断しそう。"
+                ]
+            }
+        ];
+
+        // 伝説のレア鳥
+        const legendaryBird = {
+            name: "伝説の課長フェニックス",
+            image: "assets/birds/phoenix_legendary.png",
+            emoji: "🔥",
+            results: [
+                "不死鳥のように何度でも蘇る精神力！今日は無敵モードです。期待値MAX！",
+                "炎に包まれても美しい。今日の上司は神々しいオーラを放っています。",
+                "500年に一度の大当たり！今日は何を頼んでも叶えてくれそうです。"
+            ],
+            isLegendary: true
+        };
+
+        let currentQuestion = 0;
+        let answers = [];
+        let currentBird = null;
+
+        // 背景鳥をランダム設定
+        function setRandomBackgroundBird() {
+            const randomBird = birds[Math.floor(Math.random() * birds.length)];
+            document.getElementById('bgBird').src = randomBird.image;
+        }
+
+        // 画像フォールバック関数
+        function showBirdFallback(img) {
+            const birdData = currentBird || birds[0];
+            const fallbackDiv = document.createElement('div');
+            fallbackDiv.className = 'bird-fallback';
+            if (birdData.isLegendary) {
+                fallbackDiv.classList.add('legendary');
+                fallbackDiv.innerHTML = `
+                    <div class="fire-effect"></div>
+                    <div>${birdData.emoji}</div>
+                    <div style="font-size: 20px; margin-top: 10px;">LEGENDARY</div>
+                `;
+            } else {
+                fallbackDiv.innerHTML = birdData.emoji;
+            }
+            img.parentNode.replaceChild(fallbackDiv, img);
+        }
+
+        // 診断開始
+        function startDiagnosis() {
+            currentQuestion = 0;
+            answers = [];
+            showScreen('diagnosisScreen');
+            showQuestion();
+            setRandomBackgroundBird();
+        }
+
+        // 質問表示
+        function showQuestion() {
+            const question = questions[currentQuestion];
+            document.getElementById('questionTitle').textContent = question.title;
+            
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-button';
+                button.textContent = option.text;
+                button.onclick = () => selectOption(index, option.value);
+                container.appendChild(button);
+            });
+            
+            // プログレスドット更新
+            for (let i = 1; i <= 3; i++) {
+                const dot = document.getElementById(`dot${i}`);
+                dot.classList.toggle('active', i <= currentQuestion + 1);
+            }
+            
+            document.getElementById('nextButton').style.display = 'none';
+        }
+
+        // 選択肢選択
+        function selectOption(index, value) {
+            // 他のボタンの選択状態をクリア
+            document.querySelectorAll('.option-button').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            // 選択されたボタンをハイライト
+            document.querySelectorAll('.option-button')[index].classList.add('selected');
+            
+            answers[currentQuestion] = value;
+            document.getElementById('nextButton').style.display = 'block';
+        }
+
+        // 次の質問へ
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        // 結果表示
+        function showResult() {
+            // 1%の確率でレア鳥
+            if (Math.random() < 0.01) {
+                currentBird = legendaryBird;
+            } else {
+                currentBird = birds[Math.floor(Math.random() * birds.length)];
+            }
+            
+            const birdImage = document.getElementById('resultBird');
+            const birdName = document.getElementById('birdName');
+            const resultText = document.getElementById('resultText');
+            
+            // ローディングアニメーション
+            birdImage.classList.add('rotating');
+            birdImage.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="%2374b9ff"/><text x="50" y="60" font-size="40" text-anchor="middle">🔄</text></svg>';
+            birdName.textContent = '診断中...';
+            resultText.textContent = '上司を鳥に変換しています';
+            
+            setTimeout(() => {
+                birdImage.classList.remove('rotating');
+                
+                if (currentBird.isLegendary) {
+                    birdImage.classList.add('legendary');
+                    // レア演出
+                    const fireEffect = document.createElement('div');
+                    fireEffect.className = 'fire-effect';
+                    birdImage.parentNode.style.position = 'relative';
+                    birdImage.parentNode.appendChild(fireEffect);
+                }
+                
+                birdImage.src = currentBird.image;
+                birdName.textContent = `${currentBird.emoji} ${currentBird.name}`;
+                resultText.textContent = currentBird.results[Math.floor(Math.random() * currentBird.results.length)];
+                
+                showScreen('resultScreen');
+            }, 2000);
+        }
+
+        // 別の鳥に変更
+        function changeBird() {
+            let newBird;
+            do {
+                newBird = birds[Math.floor(Math.random() * birds.length)];
+            } while (newBird === currentBird);
+            
+            currentBird = newBird;
+            
+            const birdImage = document.getElementById('resultBird');
+            const birdName = document.getElementById('birdName');
+            const resultText = document.getElementById('resultText');
+            
+            birdImage.classList.remove('legendary');
+            birdImage.src = currentBird.image;
+            birdName.textContent = `${currentBird.emoji} ${currentBird.name}`;
+            resultText.textContent = currentBird.results[Math.floor(Math.random() * currentBird.results.length)];
+        }
+
+        // 診断をやり直し
+        function restartDiagnosis() {
+            currentQuestion = 0;
+            answers = [];
+            currentBird = null;
+            const birdImage = document.getElementById('resultBird');
+            birdImage.classList.remove('legendary');
+            showScreen('homeScreen');
+            setRandomBackgroundBird();
+        }
+
+        // 画面切り替え
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // 逃げるモーダル
+        function showEscapeModal() {
+            document.getElementById('escapeModal').style.display = 'flex';
+        }
+
+        function closeEscapeModal() {
+            document.getElementById('escapeModal').style.display = 'none';
+        }
+
+        // 初期化
+        window.onload = function() {
+            setRandomBackgroundBird();
+        };
+    </script>
+</body>
+</html>
